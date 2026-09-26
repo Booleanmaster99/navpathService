@@ -1544,6 +1544,34 @@
         "_note": "full row captured only as this summary; see worldReachableTiles.db.bak-stale-306"
       },
       "why": "Object 5992 'Teleport' at the Fountain of Rune, cost 660. Deleted 2026-09-23: the object does not exist in the scene (traversal scanned 348 entities within 20 tiles and never found it), so every route through it stalled for ~8s and then repathed into the same node. It shadowed row 1037, the Daemonheim Treasure chest (110951, cost 3600), which is the edge that actually works and which the run used successfully once this row was gone."
+    },
+    {
+      "table": "teleports_object_nodes",
+      "id": 306,
+      "row": {
+        "id": 306,
+        "match_type": "id",
+        "object_id": 5992,
+        "object_name": null,
+        "action": "Teleport",
+        "dest_min_x": 3369,
+        "dest_max_x": 3369,
+        "dest_min_y": 3889,
+        "dest_max_y": 3889,
+        "dest_plane": 0,
+        "orig_min_x": 3505,
+        "orig_max_x": 3505,
+        "orig_min_y": 3688,
+        "orig_max_y": 3688,
+        "orig_plane": 0,
+        "search_radius": 20,
+        "cost": 660,
+        "next_node_type": "ifslot",
+        "next_node_id": 24,
+        "requirements": "85"
+      },
+      "deleted": "2026-09-24",
+      "why": "object_id 5992 does not exist in the live game at 3505,3688 -- 346 entities scanned three separate times and it was never found, costing ~20 s of re-pathing per attempt. The real transport is row 1083, object 110951 'Treasure chest' action 'Elite dungeon (option 3)', confirmed in game by EliteDungeonProbe and by the object inspector (id 110951, 'Search', tile 3506,3688). Both rows lead to the same ifslot 24 and the same destination 3369,3889, but 306 was priced at 660 against 1083's 3600, so the router always chose the broken one. Deleted rather than re-pointed: 1083 already covers it with a wider origin box."
     }
   ],
   "_note_elite_dungeons": "2026-09-23 Daemonheim's Treasure chest (110951) -> the elite dungeon list (720) -> '2. Dragonkin Laboratory' (720:20, clicked as op 0 'choose option'), landing (3369,3889,0). WHY IT MATTERS: the ~413 walkable tiles around the Fountain of Rune / ED2 entrance (x 3365-3390, y 3875-3900) are an ISLAND in the generated tile grid - a seam at x 3350-3364 severs them, so no profile could route in and an elite COMPASS clue at (3383,3893) failed 9 times until TrailSolver's action gate halted. This chain is the graph's first edge into it; the landing walks to that compass tile in 14 actions. The chest's own default option is 'Search' (the reward chest), so the teleport is option index 3 - captured from ME's debug as GeneralObject_route2, and seeded in the traversal as config.objectOptionIndex[110951] = 3. The row's `action` text is descriptive, NOT a quote of the game's menu wording (that was never read); ME clicks by the index, and a text-matching consumer will fail closed rather than fire 'Search'. ME's DoAction debug called this object 5992 with its own 'might be wrong' caveat - the scene says 110951.",
