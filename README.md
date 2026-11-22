@@ -22,6 +22,10 @@ cargo run -p navpath-builder --release --   --sqlite /home/query/Dev/rs3cache_ex
 
 UPDATE THE PATH TO YOUR ONW
 
+Snapshot format v10 (2026-11): walk steps cost 300 ms in all 8 directions (see "Route
+cost" below). The section layout is unchanged from v9, but the landmark tables bake walk
+distances, so a v9 snapshot is refused and must be rebuilt.
+
 Snapshot format v9 (2026-09): node ids follow a plane-major Morton (Z-order) coordinate
 key instead of raster (plane, y, x) order, and the ALT (landmark distance) table is
 stored packed by default (per-16-node-cluster u16 bases + u8 offsets, with an exact
@@ -58,6 +62,11 @@ export NAVPATH_RACE=1            # hedged JPS-uni/bidir race on the cache misses
 # export NAVPATH_MLOCK=1         # also mlock the mapping so memory pressure cannot evict it (needs RLIMIT_MEMLOCK >= snapshot size;
 #                                # falls back to locking the ~45 MB per-pop head; a keep-warm loop re-populates the rest)
 # export NAVPATH_CTX_PREWARM=64  # raise the startup context pre-warm on a dedicated box (default 16 contexts, ~19 MB each)
+
+# Learned hop data (see "Learned hop data" below); unset = built-in model only:
+export NAVPATH_HOP_KNOWLEDGE_DIR=/home/query/Dev/Hoor2/launcher/payload/hop_knowledge  # shared folder (contrib-*/schedule-*.jsonl)
+export NAVPATH_HOP_LOCAL_DIR=/home/query/.rs3Client/hops                                # this machine's unexported store
+# export NAVPATH_HOP_CONTRIBUTOR=<16 hex>  # only if ~/.rs3Client/config.txt has no hop_contributor=
 
 cargo run -p navpath-service --release
 # --no-seed: ignore client seeds (no jitter, no seeded retry ladder; same optimal path).
@@ -136,6 +145,65 @@ each route log line carries `duration_us`, `search_us`, `payload_us` and `ns_per
 (≈150-230 warm; tens of thousands means the search hit a cold page cache). `/stats`
 adds `search_us_log2` and `ns_per_pop_log2` histograms.
 
+## Danger areas (`avoidDangerAreas`)
+
+`dangerAreas.txt` (next to the snapshot; override with `NAVPATH_DANGER_AREAS=/path`)
+lists rectangles routes must stay out of, one per line, like the extractor's
+`override.txt`:
+
+```text
+# minx, maxx, miny, maxy[, plane]     (inclusive; no plane = all planes; '#' comments)
+3020, 3060, 3683, 3713, 0
+```
+
+Avoidance is ON by default for `/route` and `/route_area`; a request turns it off with
+the requirement `{"key":"avoidDangerAreas","value":0}` (or `false` / `"0"`). With it on,
+the route walks around every area and only enters one when that is strictly required
+(start or goal inside, or no other way through), crossing as few danger tiles as
+possible. The served `cost` is always the real travel cost.
+
+How it works: the normal (JPS / bidir / race) search runs first; if its path enters no
+danger tile it is already the answer. Otherwise a unidirectional search re-runs with
+`NAVPATH_DANGER_PENALTY_MS` (default 1,000,000 ms) charged per danger tile entered (log
+line `engine="uni_avoid"`). Detours cost well under a millisecond; a goal INSIDE an area
+costs a near-full-map search (~700-900k pops, ~150-180 ms warm), because the search
+must prove no entry with fewer danger tiles exists.
+
+Edit the file, then `curl -XPOST localhost:8080/admin/reload` — the snapshot is kept,
+the areas are re-read and the route caches are cleared (the response reports
+`danger_areas: {areas, tiles, penalty_ms}`).
+
+## Learned hop data (`NAVPATH_HOP_KNOWLEDGE_DIR`, `NAVPATH_HOP_LOCAL_DIR`)
+
+Point `NAVPATH_HOP_KNOWLEDGE_DIR` at the launcher's shared folder
+(`Hoor2/launcher/payload/hop_knowledge`) to price routes with what the clients learned
+(`navpath-service/src/hop_knowledge.rs`):
+
+- `schedule-*.jsonl` `dead:<interaction>`: a macro step's interactions take their
+  measured time instead of the snapshot's placeholder (doors are 1,200 ms in the
+  snapshot, ~2 s measured; a Squeeze-through ~8.5 s). Per step of the metadata chain;
+  NPCs and spells keep their cost (the client never times them); quick-tele lodestones
+  keep theirs. Fairy rings (not portable) take `dead:FairyRingNode`.
+- `schedule-*.jsonl` `lock:<what landed the player>`: after a landing no hop goes for the
+  learned hold (at least the 1.2 s default).
+- `contrib-*.jsonl` `pe:` / `se:` edges: once usable by the launcher's evidence rules (and
+  of hop model 7 or later), Surge/Dive may cross a learned hop-passable edge, and stop at
+  a learned hop-stopper. Loc-type keys (`pt:`) are not used.
+
+Point `NAVPATH_HOP_LOCAL_DIR` at a machine's own store (`~/.rs3Client/hops`) to also read
+what that machine learned but has not exported yet: `knowledge.jsonl` (edges; ignored
+whole if its header's hop model is below 7) and `schedule.jsonl` (times). Its shared
+export and its store hold the same hops, so they are merged as the client merges them —
+edges by the larger count, times by the heavier key — and only other contributors add
+up. The machine's contributor id is `NAVPATH_HOP_CONTRIBUTOR`, else `hop_contributor=`
+in the `config.txt` next to the store; without one the export is counted on top of the
+store (a warning says so). Either variable works alone.
+
+Unset = the built-in model only. Both folders are re-read when a file changes (checked
+every 30 s), so a `git pull` of the launcher repo, or a client's flush to its store,
+reaches the service without a restart. Only
+the response's actions and `cost` change; the search still uses the snapshot's weights.
+
 ## API Endpoints
 
 ### Check if a tile exists
@@ -201,6 +269,83 @@ curl -s http://127.0.0.1:8080/route \
   }'
 ```
 
+### Route cost, walking, Surge and Dive
+
+`cost` (ms) is the route's travel time, and it is exactly the sum of the returned
+actions' `cost_ms` — on `/route` and `/route_area`, whether or not actions are requested:
+
+- **Walk steps cost 300 ms in all 8 directions.** Running moves 2 tiles per 600 ms
+  tick, diagonal or not. The search adds a sub-millisecond tie-break per diagonal
+  (`WALK_DIAGONAL_TIEBREAK_MS`), so among routes with the fewest steps it picks one with
+  the fewest diagonals (natural shapes, no zig-zags, deterministic); the tie-break is
+  never part of the served cost.
+- **Surge / Dive** (`surge.enabled/charges/cooldown_ms`, `dive.enabled/available_in_ms/
+  cooldown_ms`) are placed after the search by the game's hop trajectory (diagonal step
+  toward the target if walkable, else x, else y, inside the start/target rectangle — hops
+  slide around corners; `src/hops.rs`) and a simple cast schedule: minimum gain Surge 8 /
+  Dive 6 route tiles, no hop with < 5 walk tiles left, Dive to the best later walk tile
+  within 10 (Chebyshev), Surge along the facing (the last step walked or hop taken; none
+  right after a teleport/interaction) and only when it lands on the walk, 700 ms reaction
+  after cooldown, 1.2 s after a teleport/interaction landing, the 2-tick anti-spam delay
+  between Surges. Each hop action costs one tick (600 ms) and replaces the walk steps it
+  skips (`tiles_covered`).
+- Macro / teleport / fairy steps cost what they did before.
+
+### Route to an area
+
+`POST /route_area` returns the cheapest route to **any** tile of an area (emote clue
+rectangles, search/cryptic walk areas) and says which tile it ends on. It is a separate
+endpoint: `/route` (one goal tile) is unchanged.
+
+```sh
+curl -s http://127.0.0.1:8080/route_area \
+  -H 'content-type: application/json' \
+  -d '{
+    "start": {"wx": 3222, "wy": 3218, "plane": 0},
+    "goal_area": {"min_wx": 2842, "min_wy": 3486, "max_wx": 2858, "max_wy": 3502, "plane": 1},
+    "goal_tiles": [{"wx": 2860, "wy": 3500, "plane": 1}],
+    "goal": {"wx": 2848, "wy": 3494, "plane": 1},
+    "profile": {"requirements": []}, "options": {"only_actions": true}, "seed": 123
+  }'
+```
+
+- **Request:** the `/route` body (`start` or `start_id`, `profile`, `options`, `surge`,
+  `dive`, `seed`), plus the goal set. `goal_area` is an inclusive rectangle on one plane
+  (at most 4096 tiles, i.e. 64x64). `goal_tiles` is an explicit list that may span planes
+  (at most 4096). Give either or both; the goal set is their union. Tiles that are not in
+  the snapshot are skipped. A start that is off the snapshot enters through a global
+  teleport, as on `/route`. `goal` is optional and only breaks exact cost ties: among
+  equally cheap tiles the one nearest to it (Chebyshev, same plane first) wins, then the
+  lowest node id.
+- **Response:** the `/route` fields, plus:
+  - `goal_reached`: the `{wx, wy, plane}` tile the path ends on. This is the first area
+    tile the path reaches. It is absent when `found` is false.
+  - `goal_tiles_resolved`: how many area tiles exist in the snapshot.
+  - `goal_tiles_searched`: how many tiles the search targeted (see below).
+- **Semantics:** `cost` is the minimum, over the area's tiles, of the single-tile route
+  cost (same profile and seed). The cheapest tile can be an interior one: a teleport, a
+  lodestone, a fairy ring, a door or stairs can land inside the area. The search only
+  targets tiles a route can reach first: tiles with a walkable neighbour outside the
+  area, tiles some edge lands on, and the start tile. Every other tile is strictly more
+  expensive than the boundary tile its route crossed, so leaving it out is exact. Tiles in
+  components the profile cannot reach are dropped too. If none is left, the response is
+  `found: false` and no search runs.
+- **Errors (400):** no `goal_area`/`goal_tiles`, an inverted or oversized rectangle, more
+  than 4096 tiles, or `"no goal_area tile in snapshot"` when no tile of the set exists.
+- **Engine:** one engine per request, never the hedged race, so the same request always
+  ends on the same tile. Unseeded requests run the unidirectional engine (JPS when
+  `NAVPATH_JPS=1`), which resolves exact ties by `goal`. Seeded requests run the race's
+  primary, or the default policy when the race is off. Jitter makes seeded ties
+  vanishingly rare. Area results bypass the route and sub-path caches, so `/route` caching
+  is unaffected. `/stats` reports the endpoint under `area`.
+
+Acceptance sweep on the real snapshot (exactness against brute force over every area
+tile, path ends on the first area tile, determinism, latency against a single-tile route):
+
+```sh
+NAVPATH_JPS=1 cargo run --release -p navpath-service --example area_sweep -- 80 [--seeded] [--profile=none] [--size=17]
+```
+
 ### Path Randomization
 
 You can add a `seed` parameter to get different paths for the same start/goal. Same seed = same path. Different seeds = different paths (when alternatives exist).
@@ -241,7 +386,7 @@ cargo run -p navpath-service --release -- --no-seed
 ## Route cache
 
 Results are cached per snapshot in an LRU keyed on
-`(start, goal, exact eligibility bits, hasQuickTele, seed)`. A hit skips the search
+`(start, goal, exact eligibility bits, hasQuickTele, hasPortableFairyRing, seed)`. A hit skips the search
 entirely (sub-millisecond responses); the actions/geometry payload is still rebuilt per
 request, so one entry serves every `options`/`surge`/`dive` combination. The cache is
 dropped whenever the snapshot is swapped (`/admin/reload`). A reload whose snapshot file
@@ -253,7 +398,8 @@ has the same tail hash as the one being served is a no-op that keeps the warm ca
 Bots re-request the same goal as they walk, and every such request misses the exact
 key. A second, per-profile index keeps the newest `NAVPATH_SUBPATH_CACHE` optimal paths
 with a node→position map; if both the requested start and goal lie on one of them (in
-order), the slice is served with the exact cost `path_g[goal] - path_g[start]`. A
+order), the slice is served (its exact search cost is `path_g[goal] - path_g[start]`; the
+response `cost` is, as always, the sum of its actions). A
 sub-path of a shortest path is a shortest path, and the graph is identical for the
 same profile, so this is exact — including origin-only global teleports (the cached
 optimum already proved walking on beats teleporting from any node on it). Suffix
@@ -328,3 +474,15 @@ You can check the rest of the keys in the worldReachableTiles.db TeleportRequire
 
 IF YOU WANT TO BUILD YOUR OWN DATABASE, I GOT MINE BY USING THIS REPO:
 https://github.com/ShaggyHW/rs3cache_extractor
+
+## Portable fairy ring
+
+A profile with `hasPortableFairyRing=1` (read straight from the request, like `hasQuickTele` — no
+requirement row, no rebuild) makes every fairy ring the profile may use an origin teleport:
+`build_profile_artifacts` adds `(ring, PORTABLE_FAIRY_EXTRA_MS + ring cost)` to the eligible globals
+(relaxed from the start only; EXTRA = 550 open + 1450 charge surcharge, so a real ring within ~2000 ms
+of walking wins), and the reachability precheck seeds the ring components. The payload
+emits it as `{"type":"fairy_ring", "from":{min,max} (no object_id), "code", "metadata":{"portable":true,
+"destination_code", "action"}}` — also as the first action of an off-graph (virtual) start. A teleport
+edge on the first step is labelled by the cheapest of global / portable / ring-to-ring hop; later
+teleport edges are ring hops (globals are never relaxed past the start).

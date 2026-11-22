@@ -2,9 +2,9 @@
 LOCAL NAVPATH ROWS - everything in our worldReachableTiles.db that upstream does not have
 ====================================================================================================
 
-generated   2026-09-26 by tools/local_rows_report.py
+generated   2026-11-22 by tools/local_rows_report.py
 ours        worldReachableTiles.db
-upstream    ShaggyHW/navpathService @ 0812aba MAXIMUM SPEED!
+upstream    ShaggyHW 5e55b3c (2026-11-21)
 
 A row is listed when its id is absent from upstream's database. Requirements are printed
 as the profile keys the client has to satisfy, not as ids, and a chained row shows what it
@@ -12,154 +12,154 @@ chains into - an object that opens a menu is only half a transport on its own.
 
 
 ----------------------------------------------------------------------------------------------------
-OBJECTS  (17 rows, ids 1074-1090)
+OBJECTS  (17 rows, ids 1504-1520)
 ----------------------------------------------------------------------------------------------------
 
-  [1074] object 1317 'Spirit tree'
+  [1504] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (3187-3189, 3507-3509, p0)   radius 15
         lands at    (2462-2464, 3444-3446, p0)
         cost        3000 ms
-        chains      then interface 1145:13:-1 (click option 1) - row 94
+        chains      then interface 1145:13:-1 (click option 1) - row 181
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1075] object 1317 'Spirit tree'
+  [1505] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (3187-3189, 3507-3509, p0)   radius 15
         lands at    (2557-2559, 3259-3261, p0)
         cost        3000 ms
-        chains      then interface 1145:15:-1 (click option 1) - row 95
+        chains      then interface 1145:15:-1 (click option 1) - row 182
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1076] object 1317 'Spirit tree'
+  [1506] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (3187-3189, 3507-3509, p0)   radius 15
         lands at    (2416-2418, 2851-2853, p0)
         cost        3000 ms
-        chains      then interface 1145:19:-1 (click option 1) - row 97
+        chains      then interface 1145:19:-1 (click option 1) - row 184
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1077] object 1317 'Spirit tree'
+  [1507] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (3187-3189, 3507-3509, p0)   radius 15
         lands at    (2800-2802, 3203-3205, p0)
         cost        3000 ms
-        chains      then interface 1145:25:-1 (click option 1) - row 100
+        chains      then interface 1145:25:-1 (click option 1) - row 187
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1078] object 68973 'Spirit tree'
+  [1508] object 68973 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2462-2464, 3444-3446, p0)   radius 15
         lands at    (2557-2559, 3259-3261, p0)
         cost        3000 ms
-        chains      then interface 1145:15:-1 (click option 1) - row 95
+        chains      then interface 1145:15:-1 (click option 1) - row 182
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1079] object 68973 'Spirit tree'
+  [1509] object 68973 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2462-2464, 3444-3446, p0)   radius 15
         lands at    (3187-3189, 3507-3509, p0)
         cost        3000 ms
-        chains      then interface 1145:17:-1 (click option 1) - row 96
+        chains      then interface 1145:17:-1 (click option 1) - row 183
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1080] object 68973 'Spirit tree'
+  [1510] object 68973 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2462-2464, 3444-3446, p0)   radius 15
         lands at    (2416-2418, 2851-2853, p0)
         cost        3000 ms
-        chains      then interface 1145:19:-1 (click option 1) - row 97
+        chains      then interface 1145:19:-1 (click option 1) - row 184
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1081] object 68973 'Spirit tree'
+  [1511] object 68973 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2462-2464, 3444-3446, p0)   radius 15
         lands at    (2800-2802, 3203-3205, p0)
         cost        3000 ms
-        chains      then interface 1145:25:-1 (click option 1) - row 100
+        chains      then interface 1145:25:-1 (click option 1) - row 187
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1082] object 1317 'Spirit tree'
+  [1512] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2557-2559, 3259-3261, p0)   radius 15
         lands at    (2462-2464, 3444-3446, p0)
         cost        3000 ms
-        chains      then interface 1145:13:-1 (click option 1) - row 94
+        chains      then interface 1145:13:-1 (click option 1) - row 181
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1083] object 1317 'Spirit tree'
+  [1513] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2557-2559, 3259-3261, p0)   radius 15
         lands at    (3187-3189, 3507-3509, p0)
         cost        3000 ms
-        chains      then interface 1145:17:-1 (click option 1) - row 96
+        chains      then interface 1145:17:-1 (click option 1) - row 183
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1084] object 1317 'Spirit tree'
+  [1514] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2557-2559, 3259-3261, p0)   radius 15
         lands at    (2416-2418, 2851-2853, p0)
         cost        3000 ms
-        chains      then interface 1145:19:-1 (click option 1) - row 97
+        chains      then interface 1145:19:-1 (click option 1) - row 184
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1085] object 1317 'Spirit tree'
+  [1515] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2557-2559, 3259-3261, p0)   radius 15
         lands at    (2800-2802, 3203-3205, p0)
         cost        3000 ms
-        chains      then interface 1145:25:-1 (click option 1) - row 100
+        chains      then interface 1145:25:-1 (click option 1) - row 187
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1086] object 1317 'Spirit tree'
+  [1516] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2416-2418, 2851-2853, p0)   radius 15
         lands at    (2462-2464, 3444-3446, p0)
         cost        3000 ms
-        chains      then interface 1145:13:-1 (click option 1) - row 94
+        chains      then interface 1145:13:-1 (click option 1) - row 181
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1087] object 1317 'Spirit tree'
+  [1517] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2416-2418, 2851-2853, p0)   radius 15
         lands at    (2557-2559, 3259-3261, p0)
         cost        3000 ms
-        chains      then interface 1145:15:-1 (click option 1) - row 95
+        chains      then interface 1145:15:-1 (click option 1) - row 182
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1088] object 1317 'Spirit tree'
+  [1518] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2416-2418, 2851-2853, p0)   radius 15
         lands at    (3187-3189, 3507-3509, p0)
         cost        3000 ms
-        chains      then interface 1145:17:-1 (click option 1) - row 96
+        chains      then interface 1145:17:-1 (click option 1) - row 183
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1089] object 1317 'Spirit tree'
+  [1519] object 1317 'Spirit tree'
         action      Teleport
         matched by  id
         stand at    (2416-2418, 2851-2853, p0)   radius 15
         lands at    (2800-2802, 3203-3205, p0)
         cost        3000 ms
-        chains      then interface 1145:25:-1 (click option 1) - row 100
+        chains      then interface 1145:25:-1 (click option 1) - row 187
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]
 
-  [1090] object 110951 'Treasure chest'
+  [1520] object 110951 'Treasure chest'
         action      Elite dungeon (option 3)
         matched by  id
         stand at    (3503-3512, 3686-3696, p0)   radius 20
@@ -169,248 +169,248 @@ OBJECTS  (17 rows, ids 1074-1090)
         needs       none
 
 ----------------------------------------------------------------------------------------------------
-NPCs  (26 rows, ids 104-129)
+NPCs  (26 rows, ids 225-250)
 ----------------------------------------------------------------------------------------------------
 
-  [104] npc 3812
+  [225] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (2465-2467, 3501-3503, p3)
         cost        4000 ms
-        chains      then interface 138:40:-1 (click option 1) - row 102
+        chains      then interface 138:40:-1 (click option 1) - row 189
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [105] npc 3812
+  [226] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (2849-2851, 3494-3496, p1)
         cost        4000 ms
-        chains      then interface 138:72:-1 (click option 1) - row 103
+        chains      then interface 138:72:-1 (click option 1) - row 190
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [106] npc 3812
+  [227] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (3318-3320, 3438-3440, p0)
         cost        4000 ms
-        chains      then interface 138:80:-1 (click option 1) - row 104
+        chains      then interface 138:80:-1 (click option 1) - row 191
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [107] npc 3812
+  [228] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (3284-3286, 3211-3213, p0)
         cost        4000 ms
-        chains      then interface 138:88:-1 (click option 1) - row 105
+        chains      then interface 138:88:-1 (click option 1) - row 192
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [108] npc 3812
+  [229] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (2549-2551, 2971-2973, p0)
         cost        4000 ms
-        chains      then interface 138:56:-1 (click option 1) - row 106
+        chains      then interface 138:56:-1 (click option 1) - row 193
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [109] npc 3812
+  [230] npc 3812
         action      Glider
         matched by  id
         stand at    (2968-2970, 2974-2976, p0)   radius 15
         lands at    (2208-2210, 3445-3447, p1)
         cost        4000 ms
-        chains      then interface 138:96:-1 (click option 1) - row 107
+        chains      then interface 138:96:-1 (click option 1) - row 194
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [110] npc 3811
+  [231] npc 3811
         action      Glider
         matched by  id
         stand at    (2465-2467, 3501-3503, p3)   radius 15
         lands at    (2849-2851, 3494-3496, p1)
         cost        4000 ms
-        chains      then interface 138:72:-1 (click option 1) - row 103
+        chains      then interface 138:72:-1 (click option 1) - row 190
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [111] npc 3811
+  [232] npc 3811
         action      Glider
         matched by  id
         stand at    (2465-2467, 3501-3503, p3)   radius 15
         lands at    (3318-3320, 3438-3440, p0)
         cost        4000 ms
-        chains      then interface 138:80:-1 (click option 1) - row 104
+        chains      then interface 138:80:-1 (click option 1) - row 191
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [112] npc 3811
+  [233] npc 3811
         action      Glider
         matched by  id
         stand at    (2465-2467, 3501-3503, p3)   radius 15
         lands at    (3284-3286, 3211-3213, p0)
         cost        4000 ms
-        chains      then interface 138:88:-1 (click option 1) - row 105
+        chains      then interface 138:88:-1 (click option 1) - row 192
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [113] npc 3811
+  [234] npc 3811
         action      Glider
         matched by  id
         stand at    (2465-2467, 3501-3503, p3)   radius 15
         lands at    (2549-2551, 2971-2973, p0)
         cost        4000 ms
-        chains      then interface 138:56:-1 (click option 1) - row 106
+        chains      then interface 138:56:-1 (click option 1) - row 193
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [114] npc 3811
+  [235] npc 3811
         action      Glider
         matched by  id
         stand at    (2465-2467, 3501-3503, p3)   radius 15
         lands at    (2208-2210, 3445-3447, p1)
         cost        4000 ms
-        chains      then interface 138:96:-1 (click option 1) - row 107
+        chains      then interface 138:96:-1 (click option 1) - row 194
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [115] npc 3810
+  [236] npc 3810
         action      Glider
         matched by  id
         stand at    (2849-2851, 3494-3496, p1)   radius 15
         lands at    (2465-2467, 3501-3503, p3)
         cost        4000 ms
-        chains      then interface 138:40:-1 (click option 1) - row 102
+        chains      then interface 138:40:-1 (click option 1) - row 189
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [116] npc 3810
+  [237] npc 3810
         action      Glider
         matched by  id
         stand at    (2849-2851, 3494-3496, p1)   radius 15
         lands at    (3318-3320, 3438-3440, p0)
         cost        4000 ms
-        chains      then interface 138:80:-1 (click option 1) - row 104
+        chains      then interface 138:80:-1 (click option 1) - row 191
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [117] npc 3810
+  [238] npc 3810
         action      Glider
         matched by  id
         stand at    (2849-2851, 3494-3496, p1)   radius 15
         lands at    (3284-3286, 3211-3213, p0)
         cost        4000 ms
-        chains      then interface 138:88:-1 (click option 1) - row 105
+        chains      then interface 138:88:-1 (click option 1) - row 192
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [118] npc 3810
+  [239] npc 3810
         action      Glider
         matched by  id
         stand at    (2849-2851, 3494-3496, p1)   radius 15
         lands at    (2549-2551, 2971-2973, p0)
         cost        4000 ms
-        chains      then interface 138:56:-1 (click option 1) - row 106
+        chains      then interface 138:56:-1 (click option 1) - row 193
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [119] npc 3810
+  [240] npc 3810
         action      Glider
         matched by  id
         stand at    (2849-2851, 3494-3496, p1)   radius 15
         lands at    (2208-2210, 3445-3447, p1)
         cost        4000 ms
-        chains      then interface 138:96:-1 (click option 1) - row 107
+        chains      then interface 138:96:-1 (click option 1) - row 194
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [120] npc 3809
+  [241] npc 3809
         action      Glider
         matched by  id
         stand at    (3284-3286, 3211-3213, p0)   radius 15
         lands at    (2465-2467, 3501-3503, p3)
         cost        4000 ms
-        chains      then interface 138:40:-1 (click option 1) - row 102
+        chains      then interface 138:40:-1 (click option 1) - row 189
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [121] npc 3809
+  [242] npc 3809
         action      Glider
         matched by  id
         stand at    (3284-3286, 3211-3213, p0)   radius 15
         lands at    (2849-2851, 3494-3496, p1)
         cost        4000 ms
-        chains      then interface 138:72:-1 (click option 1) - row 103
+        chains      then interface 138:72:-1 (click option 1) - row 190
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [122] npc 3809
+  [243] npc 3809
         action      Glider
         matched by  id
         stand at    (3284-3286, 3211-3213, p0)   radius 15
         lands at    (3318-3320, 3438-3440, p0)
         cost        4000 ms
-        chains      then interface 138:80:-1 (click option 1) - row 104
+        chains      then interface 138:80:-1 (click option 1) - row 191
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [123] npc 3809
+  [244] npc 3809
         action      Glider
         matched by  id
         stand at    (3284-3286, 3211-3213, p0)   radius 15
         lands at    (2549-2551, 2971-2973, p0)
         cost        4000 ms
-        chains      then interface 138:56:-1 (click option 1) - row 106
+        chains      then interface 138:56:-1 (click option 1) - row 193
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [124] npc 3809
+  [245] npc 3809
         action      Glider
         matched by  id
         stand at    (3284-3286, 3211-3213, p0)   radius 15
         lands at    (2208-2210, 3445-3447, p1)
         cost        4000 ms
-        chains      then interface 138:96:-1 (click option 1) - row 107
+        chains      then interface 138:96:-1 (click option 1) - row 194
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [125] npc 1800
+  [246] npc 1800
         action      Glider
         matched by  id
         stand at    (2549-2551, 2971-2973, p0)   radius 15
         lands at    (2465-2467, 3501-3503, p3)
         cost        4000 ms
-        chains      then interface 138:40:-1 (click option 1) - row 102
+        chains      then interface 138:40:-1 (click option 1) - row 189
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [126] npc 1800
+  [247] npc 1800
         action      Glider
         matched by  id
         stand at    (2549-2551, 2971-2973, p0)   radius 15
         lands at    (2849-2851, 3494-3496, p1)
         cost        4000 ms
-        chains      then interface 138:72:-1 (click option 1) - row 103
+        chains      then interface 138:72:-1 (click option 1) - row 190
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [127] npc 1800
+  [248] npc 1800
         action      Glider
         matched by  id
         stand at    (2549-2551, 2971-2973, p0)   radius 15
         lands at    (3318-3320, 3438-3440, p0)
         cost        4000 ms
-        chains      then interface 138:80:-1 (click option 1) - row 104
+        chains      then interface 138:80:-1 (click option 1) - row 191
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [128] npc 1800
+  [249] npc 1800
         action      Glider
         matched by  id
         stand at    (2549-2551, 2971-2973, p0)   radius 15
         lands at    (3284-3286, 3211-3213, p0)
         cost        4000 ms
-        chains      then interface 138:88:-1 (click option 1) - row 105
+        chains      then interface 138:88:-1 (click option 1) - row 192
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
-  [129] npc 1800
+  [250] npc 1800
         action      Glider
         matched by  id
         stand at    (2549-2551, 2971-2973, p0)   radius 15
         lands at    (2208-2210, 3445-3447, p1)
         cost        4000 ms
-        chains      then interface 138:96:-1 (click option 1) - row 107
+        chains      then interface 138:96:-1 (click option 1) - row 194
         needs       questGrandTree >= 1 [The Grand Tree (gnome gliders)]
 
 ----------------------------------------------------------------------------------------------------
-ITEMS  (14 rows, ids 112-125)
+ITEMS  (14 rows, ids 403-416)
 ----------------------------------------------------------------------------------------------------
 
-  [112] item 37193
+  [403] item 37193
         action      Teleport
         matched by  id
         lands at    (2723-2725, 9486-9488, p0)
@@ -418,7 +418,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:1:-1 (choose option) - row 23  <- upstream's own row
         needs       hasMetallicTrinkets >= 1 [MetallicDragonTrinkets]
 
-  [113] item 37193
+  [404] item 37193
         action      Teleport
         matched by  id
         lands at    (2708-2710, 9468-9470, p0)
@@ -426,7 +426,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:23:-1 (choose option) - row 25  <- upstream's own row
         needs       hasMetallicTrinkets >= 1 [MetallicDragonTrinkets]
 
-  [114] item 37193
+  [405] item 37193
         action      Teleport
         matched by  id
         lands at    (1778-1780, 5346-5348, p0)
@@ -434,7 +434,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:26:-1 (choose option) - row 26  <- upstream's own row
         needs       hasMetallicTrinkets >= 1 [MetallicDragonTrinkets]
 
-  [115] item 37193
+  [406] item 37193
         action      Teleport
         matched by  id
         lands at    (2367-2369, 3358-3360, p0)
@@ -442,7 +442,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:32:-1 (choose option) - row 28  <- upstream's own row
         needs       hasMetallicTrinkets >= 1 [MetallicDragonTrinkets]
 
-  [116] item 34808
+  [407] item 34808
         action      Teleport
         matched by  id
         lands at    (2512-2514, 3511-3513, p0)
@@ -450,7 +450,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:20:-1 (choose option) - row 24  <- upstream's own row
         needs       hasDragonTrinkets >= 1 [DragonTrinkets]
 
-  [117] item 34808
+  [408] item 34808
         action      Teleport
         matched by  id
         lands at    (2891-2893, 9769-9771, p0)
@@ -458,7 +458,7 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:23:-1 (choose option) - row 25  <- upstream's own row
         needs       hasDragonTrinkets >= 1 [DragonTrinkets]
 
-  [118] item 34808
+  [409] item 34808
         action      Teleport
         matched by  id
         lands at    (2731-2733, 9529-9531, p0)
@@ -466,54 +466,54 @@ ITEMS  (14 rows, ids 112-125)
         chains      then interface 720:26:-1 (choose option) - row 26  <- upstream's own row
         needs       hasDragonTrinkets >= 1 [DragonTrinkets]
 
-  [119] item 41078
+  [410] item 41078
         action      Teleport
         matched by  id
         lands at    (2462-2464, 3444-3446, p0)
         cost        3600 ms
-        chains      then interface 1145:13:-1 (click option 1) - row 94
+        chains      then interface 1145:13:-1 (click option 1) - row 181
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]; hasPortableSpiritTree >= 1 [SpiritTreeReRooter]
 
-  [120] item 41078
+  [411] item 41078
         action      Teleport
         matched by  id
         lands at    (2557-2559, 3259-3261, p0)
         cost        3600 ms
-        chains      then interface 1145:15:-1 (click option 1) - row 95
+        chains      then interface 1145:15:-1 (click option 1) - row 182
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]; hasPortableSpiritTree >= 1 [SpiritTreeReRooter]
 
-  [121] item 41078
+  [412] item 41078
         action      Teleport
         matched by  id
         lands at    (3187-3189, 3507-3509, p0)
         cost        3600 ms
-        chains      then interface 1145:17:-1 (click option 1) - row 96
+        chains      then interface 1145:17:-1 (click option 1) - row 183
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]; hasPortableSpiritTree >= 1 [SpiritTreeReRooter]
 
-  [122] item 41078
+  [413] item 41078
         action      Teleport
         matched by  id
         lands at    (2416-2418, 2851-2853, p0)
         cost        3600 ms
-        chains      then interface 1145:19:-1 (click option 1) - row 97
+        chains      then interface 1145:19:-1 (click option 1) - row 184
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]; hasPortableSpiritTree >= 1 [SpiritTreeReRooter]
 
-  [123] item 41078
+  [414] item 41078
         action      Teleport
         matched by  id
         lands at    (2800-2802, 3203-3205, p0)
         cost        3600 ms
-        chains      then interface 1145:25:-1 (click option 1) - row 100
+        chains      then interface 1145:25:-1 (click option 1) - row 187
         needs       questTreeGnomeVillage >= 1 [TreeGnomeVillage]; hasPortableSpiritTree >= 1 [SpiritTreeReRooter]
 
-  [124] item 44550
+  [415] item 44550
         action      Overgrown Idols
         matched by  id
         lands at    (2949-2951, 2977-2979, p0)
         cost        1200 ms
         needs       gote_portal_17 >= 1 [GOTE portal: Overgrown Idols (17)]
 
-  [125] item 44550
+  [416] item 44550
         action      Deep Sea Fishing Hub
         matched by  id
         lands at    (2135-2137, 7107-7109, p0)
@@ -521,123 +521,123 @@ ITEMS  (14 rows, ids 112-125)
         needs       gote_portal_16 >= 1 [GOTE portal: Deep Sea Fishing Hub (16)]
 
 ----------------------------------------------------------------------------------------------------
-INTERFACE SLOTS  (14 rows, ids 94-107)
+INTERFACE SLOTS  (14 rows, ids 181-194)
 ----------------------------------------------------------------------------------------------------
 
-  [94] interface 1145:13:-1
+  [181] interface 1145:13:-1
         cost        5 ms
-        reached from  object 'Spirit tree' row 1074 at (3187-3189, 3507-3509, p0) -> lands at (2462-2464, 3444-3446, p0)
-                 and  object 'Spirit tree' row 1082 at (2557-2559, 3259-3261, p0) -> lands at (2462-2464, 3444-3446, p0)
-                 and  object 'Spirit tree' row 1086 at (2416-2418, 2851-2853, p0) -> lands at (2462-2464, 3444-3446, p0)
-                 and  item 41078 row 119 -> lands at (2462-2464, 3444-3446, p0)
+        reached from  object 'Spirit tree' row 1504 at (3187-3189, 3507-3509, p0) -> lands at (2462-2464, 3444-3446, p0)
+                 and  object 'Spirit tree' row 1512 at (2557-2559, 3259-3261, p0) -> lands at (2462-2464, 3444-3446, p0)
+                 and  object 'Spirit tree' row 1516 at (2416-2418, 2851-2853, p0) -> lands at (2462-2464, 3444-3446, p0)
+                 and  item 41078 row 410 -> lands at (2462-2464, 3444-3446, p0)
         needs       none
 
-  [95] interface 1145:15:-1
+  [182] interface 1145:15:-1
         cost        5 ms
-        reached from  object 'Spirit tree' row 1075 at (3187-3189, 3507-3509, p0) -> lands at (2557-2559, 3259-3261, p0)
-                 and  object 'Spirit tree' row 1078 at (2462-2464, 3444-3446, p0) -> lands at (2557-2559, 3259-3261, p0)
-                 and  object 'Spirit tree' row 1087 at (2416-2418, 2851-2853, p0) -> lands at (2557-2559, 3259-3261, p0)
-                 and  item 41078 row 120 -> lands at (2557-2559, 3259-3261, p0)
+        reached from  object 'Spirit tree' row 1505 at (3187-3189, 3507-3509, p0) -> lands at (2557-2559, 3259-3261, p0)
+                 and  object 'Spirit tree' row 1508 at (2462-2464, 3444-3446, p0) -> lands at (2557-2559, 3259-3261, p0)
+                 and  object 'Spirit tree' row 1517 at (2416-2418, 2851-2853, p0) -> lands at (2557-2559, 3259-3261, p0)
+                 and  item 41078 row 411 -> lands at (2557-2559, 3259-3261, p0)
         needs       none
 
-  [96] interface 1145:17:-1
+  [183] interface 1145:17:-1
         cost        5 ms
-        reached from  object 'Spirit tree' row 1079 at (2462-2464, 3444-3446, p0) -> lands at (3187-3189, 3507-3509, p0)
-                 and  object 'Spirit tree' row 1083 at (2557-2559, 3259-3261, p0) -> lands at (3187-3189, 3507-3509, p0)
-                 and  object 'Spirit tree' row 1088 at (2416-2418, 2851-2853, p0) -> lands at (3187-3189, 3507-3509, p0)
-                 and  item 41078 row 121 -> lands at (3187-3189, 3507-3509, p0)
+        reached from  object 'Spirit tree' row 1509 at (2462-2464, 3444-3446, p0) -> lands at (3187-3189, 3507-3509, p0)
+                 and  object 'Spirit tree' row 1513 at (2557-2559, 3259-3261, p0) -> lands at (3187-3189, 3507-3509, p0)
+                 and  object 'Spirit tree' row 1518 at (2416-2418, 2851-2853, p0) -> lands at (3187-3189, 3507-3509, p0)
+                 and  item 41078 row 412 -> lands at (3187-3189, 3507-3509, p0)
         needs       none
 
-  [97] interface 1145:19:-1
+  [184] interface 1145:19:-1
         cost        5 ms
-        reached from  object 'Spirit tree' row 1076 at (3187-3189, 3507-3509, p0) -> lands at (2416-2418, 2851-2853, p0)
-                 and  object 'Spirit tree' row 1080 at (2462-2464, 3444-3446, p0) -> lands at (2416-2418, 2851-2853, p0)
-                 and  object 'Spirit tree' row 1084 at (2557-2559, 3259-3261, p0) -> lands at (2416-2418, 2851-2853, p0)
-                 and  item 41078 row 122 -> lands at (2416-2418, 2851-2853, p0)
+        reached from  object 'Spirit tree' row 1506 at (3187-3189, 3507-3509, p0) -> lands at (2416-2418, 2851-2853, p0)
+                 and  object 'Spirit tree' row 1510 at (2462-2464, 3444-3446, p0) -> lands at (2416-2418, 2851-2853, p0)
+                 and  object 'Spirit tree' row 1514 at (2557-2559, 3259-3261, p0) -> lands at (2416-2418, 2851-2853, p0)
+                 and  item 41078 row 413 -> lands at (2416-2418, 2851-2853, p0)
         needs       none
 
-  [98] interface 1145:21:-1
-        cost        5 ms
-        needs       none
-
-  [99] interface 1145:23:-1
+  [185] interface 1145:21:-1
         cost        5 ms
         needs       none
 
-  [100] interface 1145:25:-1
-        cost        5 ms
-        reached from  object 'Spirit tree' row 1077 at (3187-3189, 3507-3509, p0) -> lands at (2800-2802, 3203-3205, p0)
-                 and  object 'Spirit tree' row 1081 at (2462-2464, 3444-3446, p0) -> lands at (2800-2802, 3203-3205, p0)
-                 and  object 'Spirit tree' row 1085 at (2557-2559, 3259-3261, p0) -> lands at (2800-2802, 3203-3205, p0)
-                 and  object 'Spirit tree' row 1089 at (2416-2418, 2851-2853, p0) -> lands at (2800-2802, 3203-3205, p0)
-                 and  item 41078 row 123 -> lands at (2800-2802, 3203-3205, p0)
-        needs       none
-
-  [101] interface 1145:34:-1
+  [186] interface 1145:23:-1
         cost        5 ms
         needs       none
 
-  [102] interface 138:40:-1
+  [187] interface 1145:25:-1
         cost        5 ms
-        reached from  npc 3812 row 104 at (2968-2970, 2974-2976, p0) -> lands at (2465-2467, 3501-3503, p3)
-                 and  npc 3810 row 115 at (2849-2851, 3494-3496, p1) -> lands at (2465-2467, 3501-3503, p3)
-                 and  npc 3809 row 120 at (3284-3286, 3211-3213, p0) -> lands at (2465-2467, 3501-3503, p3)
-                 and  npc 1800 row 125 at (2549-2551, 2971-2973, p0) -> lands at (2465-2467, 3501-3503, p3)
+        reached from  object 'Spirit tree' row 1507 at (3187-3189, 3507-3509, p0) -> lands at (2800-2802, 3203-3205, p0)
+                 and  object 'Spirit tree' row 1511 at (2462-2464, 3444-3446, p0) -> lands at (2800-2802, 3203-3205, p0)
+                 and  object 'Spirit tree' row 1515 at (2557-2559, 3259-3261, p0) -> lands at (2800-2802, 3203-3205, p0)
+                 and  object 'Spirit tree' row 1519 at (2416-2418, 2851-2853, p0) -> lands at (2800-2802, 3203-3205, p0)
+                 and  item 41078 row 414 -> lands at (2800-2802, 3203-3205, p0)
         needs       none
 
-  [103] interface 138:72:-1
+  [188] interface 1145:34:-1
         cost        5 ms
-        reached from  npc 3812 row 105 at (2968-2970, 2974-2976, p0) -> lands at (2849-2851, 3494-3496, p1)
-                 and  npc 3811 row 110 at (2465-2467, 3501-3503, p3) -> lands at (2849-2851, 3494-3496, p1)
-                 and  npc 3809 row 121 at (3284-3286, 3211-3213, p0) -> lands at (2849-2851, 3494-3496, p1)
-                 and  npc 1800 row 126 at (2549-2551, 2971-2973, p0) -> lands at (2849-2851, 3494-3496, p1)
         needs       none
 
-  [104] interface 138:80:-1
+  [189] interface 138:40:-1
         cost        5 ms
-        reached from  npc 3812 row 106 at (2968-2970, 2974-2976, p0) -> lands at (3318-3320, 3438-3440, p0)
-                 and  npc 3811 row 111 at (2465-2467, 3501-3503, p3) -> lands at (3318-3320, 3438-3440, p0)
-                 and  npc 3810 row 116 at (2849-2851, 3494-3496, p1) -> lands at (3318-3320, 3438-3440, p0)
-                 and  npc 3809 row 122 at (3284-3286, 3211-3213, p0) -> lands at (3318-3320, 3438-3440, p0)
-                 and  npc 1800 row 127 at (2549-2551, 2971-2973, p0) -> lands at (3318-3320, 3438-3440, p0)
+        reached from  npc 3812 row 225 at (2968-2970, 2974-2976, p0) -> lands at (2465-2467, 3501-3503, p3)
+                 and  npc 3810 row 236 at (2849-2851, 3494-3496, p1) -> lands at (2465-2467, 3501-3503, p3)
+                 and  npc 3809 row 241 at (3284-3286, 3211-3213, p0) -> lands at (2465-2467, 3501-3503, p3)
+                 and  npc 1800 row 246 at (2549-2551, 2971-2973, p0) -> lands at (2465-2467, 3501-3503, p3)
         needs       none
 
-  [105] interface 138:88:-1
+  [190] interface 138:72:-1
         cost        5 ms
-        reached from  npc 3812 row 107 at (2968-2970, 2974-2976, p0) -> lands at (3284-3286, 3211-3213, p0)
-                 and  npc 3811 row 112 at (2465-2467, 3501-3503, p3) -> lands at (3284-3286, 3211-3213, p0)
-                 and  npc 3810 row 117 at (2849-2851, 3494-3496, p1) -> lands at (3284-3286, 3211-3213, p0)
-                 and  npc 1800 row 128 at (2549-2551, 2971-2973, p0) -> lands at (3284-3286, 3211-3213, p0)
+        reached from  npc 3812 row 226 at (2968-2970, 2974-2976, p0) -> lands at (2849-2851, 3494-3496, p1)
+                 and  npc 3811 row 231 at (2465-2467, 3501-3503, p3) -> lands at (2849-2851, 3494-3496, p1)
+                 and  npc 3809 row 242 at (3284-3286, 3211-3213, p0) -> lands at (2849-2851, 3494-3496, p1)
+                 and  npc 1800 row 247 at (2549-2551, 2971-2973, p0) -> lands at (2849-2851, 3494-3496, p1)
         needs       none
 
-  [106] interface 138:56:-1
+  [191] interface 138:80:-1
         cost        5 ms
-        reached from  npc 3812 row 108 at (2968-2970, 2974-2976, p0) -> lands at (2549-2551, 2971-2973, p0)
-                 and  npc 3811 row 113 at (2465-2467, 3501-3503, p3) -> lands at (2549-2551, 2971-2973, p0)
-                 and  npc 3810 row 118 at (2849-2851, 3494-3496, p1) -> lands at (2549-2551, 2971-2973, p0)
-                 and  npc 3809 row 123 at (3284-3286, 3211-3213, p0) -> lands at (2549-2551, 2971-2973, p0)
+        reached from  npc 3812 row 227 at (2968-2970, 2974-2976, p0) -> lands at (3318-3320, 3438-3440, p0)
+                 and  npc 3811 row 232 at (2465-2467, 3501-3503, p3) -> lands at (3318-3320, 3438-3440, p0)
+                 and  npc 3810 row 237 at (2849-2851, 3494-3496, p1) -> lands at (3318-3320, 3438-3440, p0)
+                 and  npc 3809 row 243 at (3284-3286, 3211-3213, p0) -> lands at (3318-3320, 3438-3440, p0)
+                 and  npc 1800 row 248 at (2549-2551, 2971-2973, p0) -> lands at (3318-3320, 3438-3440, p0)
         needs       none
 
-  [107] interface 138:96:-1
+  [192] interface 138:88:-1
         cost        5 ms
-        reached from  npc 3812 row 109 at (2968-2970, 2974-2976, p0) -> lands at (2208-2210, 3445-3447, p1)
-                 and  npc 3811 row 114 at (2465-2467, 3501-3503, p3) -> lands at (2208-2210, 3445-3447, p1)
-                 and  npc 3810 row 119 at (2849-2851, 3494-3496, p1) -> lands at (2208-2210, 3445-3447, p1)
-                 and  npc 3809 row 124 at (3284-3286, 3211-3213, p0) -> lands at (2208-2210, 3445-3447, p1)
-                 and  npc 1800 row 129 at (2549-2551, 2971-2973, p0) -> lands at (2208-2210, 3445-3447, p1)
+        reached from  npc 3812 row 228 at (2968-2970, 2974-2976, p0) -> lands at (3284-3286, 3211-3213, p0)
+                 and  npc 3811 row 233 at (2465-2467, 3501-3503, p3) -> lands at (3284-3286, 3211-3213, p0)
+                 and  npc 3810 row 238 at (2849-2851, 3494-3496, p1) -> lands at (3284-3286, 3211-3213, p0)
+                 and  npc 1800 row 249 at (2549-2551, 2971-2973, p0) -> lands at (3284-3286, 3211-3213, p0)
+        needs       none
+
+  [193] interface 138:56:-1
+        cost        5 ms
+        reached from  npc 3812 row 229 at (2968-2970, 2974-2976, p0) -> lands at (2549-2551, 2971-2973, p0)
+                 and  npc 3811 row 234 at (2465-2467, 3501-3503, p3) -> lands at (2549-2551, 2971-2973, p0)
+                 and  npc 3810 row 239 at (2849-2851, 3494-3496, p1) -> lands at (2549-2551, 2971-2973, p0)
+                 and  npc 3809 row 244 at (3284-3286, 3211-3213, p0) -> lands at (2549-2551, 2971-2973, p0)
+        needs       none
+
+  [194] interface 138:96:-1
+        cost        5 ms
+        reached from  npc 3812 row 230 at (2968-2970, 2974-2976, p0) -> lands at (2208-2210, 3445-3447, p1)
+                 and  npc 3811 row 235 at (2465-2467, 3501-3503, p3) -> lands at (2208-2210, 3445-3447, p1)
+                 and  npc 3810 row 240 at (2849-2851, 3494-3496, p1) -> lands at (2208-2210, 3445-3447, p1)
+                 and  npc 3809 row 245 at (3284-3286, 3211-3213, p0) -> lands at (2208-2210, 3445-3447, p1)
+                 and  npc 1800 row 250 at (2549-2551, 2971-2973, p0) -> lands at (2208-2210, 3445-3447, p1)
         needs       none
 
 ----------------------------------------------------------------------------------------------------
-REQUIREMENTS  (8 rows, ids 201-208)
+REQUIREMENTS  (8 rows, ids 613-620)
 ----------------------------------------------------------------------------------------------------
-  201  hasMetallicTrinkets                >= 1   [MetallicDragonTrinkets]
-  202  hasDragonTrinkets                  >= 1   [DragonTrinkets]
-  203  questTreeGnomeVillage              >= 1   [TreeGnomeVillage]
-  204  plantedSpiritTrees                 >= 1   [PlantedSpiritTrees]
-  205  hasPortableSpiritTree              >= 1   [SpiritTreeReRooter]
-  206  gote_portal_17                     >= 1   [GOTE portal: Overgrown Idols (17)]
-  207  gote_portal_16                     >= 1   [GOTE portal: Deep Sea Fishing Hub (16)]
-  208  questGrandTree                     >= 1   [The Grand Tree (gnome gliders)]
+  613  hasMetallicTrinkets                >= 1   [MetallicDragonTrinkets]
+  614  hasDragonTrinkets                  >= 1   [DragonTrinkets]
+  615  questTreeGnomeVillage              >= 1   [TreeGnomeVillage]
+  616  plantedSpiritTrees                 >= 1   [PlantedSpiritTrees]
+  617  hasPortableSpiritTree              >= 1   [SpiritTreeReRooter]
+  618  gote_portal_17                     >= 1   [GOTE portal: Overgrown Idols (17)]
+  619  gote_portal_16                     >= 1   [GOTE portal: Deep Sea Fishing Hub (16)]
+  620  questGrandTree                     >= 1   [The Grand Tree (gnome gliders)]
 
 ====================================================================================================
 79 local rows in total

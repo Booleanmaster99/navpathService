@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::OnceLock;
 use rustc_hash::FxHashMap;
 
-use navpath_core::{EngineView, SearchParams, SearchResult, SearchStatus, Snapshot, NeighborProvider};
+use navpath_core::{EngineView, GoalSet, SearchParams, SearchResult, SearchStatus, Snapshot, NeighborProvider};
 use navpath_core::engine::canonical::CanonicalGrid;
 use navpath_core::engine::search::{ExtraEdges, SearchContext};
 use navpath_core::engine::neighbors::{MacroFilter, WalkGraph};
@@ -503,6 +503,20 @@ pub fn goal_reachable(
     ProfileReach::build(cg, mask).reachable(start_comp, goal_comp)
 }
 
+/// Cost of opening the fairy ring dial with the portable fairy ring item (its "Teleport"
+/// option), on top of the destination ring's own cost. The measured cost of any item that
+/// opens an option list (NavRecorder `Costs.ITEM_OPENS_LIST`, 0.22-0.81 s): the ring's
+/// cost already covers dialling and the teleport, exactly as on a ring-to-ring hop.
+pub const PORTABLE_FAIRY_OPEN_MS: f32 = 550.0;
+
+/// Planning surcharge on a portable hop: each one spends a charge of the item, so a real ring
+/// within ~2000 ms of walking (open + surcharge) wins — walk W + ring beats open + surcharge +
+/// ring whenever W < 2000. A preference, not a measured time.
+pub const PORTABLE_FAIRY_CHARGE_PENALTY_MS: f32 = 1450.0;
+
+/// Everything a portable hop costs on top of the destination ring's own cost.
+pub const PORTABLE_FAIRY_EXTRA_MS: f32 = PORTABLE_FAIRY_OPEN_MS + PORTABLE_FAIRY_CHARGE_PENALTY_MS;
+
 /// One profile's view of the [`ComponentGraph`] (T3.14): the eligible macro edges as a
 /// deduplicated component CSR, the eligible fairy-ring components, and the components
 /// eligible global teleports land in. Everything the per-request precheck used to
@@ -525,6 +539,12 @@ pub struct ProfileReach {
 
 impl ProfileReach {
     pub fn build(cg: &ComponentGraph, mask: &EligibilityMask) -> Self {
+        Self::build_with(cg, mask, false)
+    }
+
+    /// `portable_fairy`: the profile carries the portable fairy ring, so every eligible
+    /// ring is also an origin seed (it can be dialled from anywhere).
+    pub fn build_with(cg: &ComponentGraph, mask: &EligibilityMask, portable_fairy: bool) -> Self {
         let eligible = |reqs: &[usize]| reqs.iter().all(|&i| mask.is_satisfied(i));
         let mut n = cg.components;
         let mut edges: Vec<(u16, u16)> = Vec::new();
@@ -540,6 +560,9 @@ impl ProfileReach {
         rings.sort_unstable();
         rings.dedup();
         let mut globals: Vec<u16> = cg.globals.iter().filter(|(_, r)| eligible(r)).map(|&(c, _)| c).collect();
+        if portable_fairy {
+            globals.extend_from_slice(&rings);
+        }
         globals.sort_unstable();
         globals.dedup();
         for &c in rings.iter().chain(globals.iter()) {
@@ -616,6 +639,50 @@ impl ProfileReach {
         }
         seen[g / 64] & (1u64 << (g % 64)) != 0
     }
+
+    /// The whole reachable component set from `start_comp` (same closure as
+    /// [`ProfileReach::reachable`]), as a predicate — one closure for a route to an area
+    /// instead of one per goal component.
+    pub fn reachable_comps(&self, start_comp: Option<u16>) -> impl Fn(u16) -> bool + '_ {
+        let mut seen = vec![0u64; self.n.div_ceil(64)];
+        let mut stack: Vec<u16> = Vec::with_capacity(32);
+        let visit = |c: u16, seen: &mut [u64], stack: &mut Vec<u16>| {
+            let (w, b) = (c as usize / 64, 1u64 << (c % 64));
+            if seen[w] & b == 0 {
+                seen[w] |= b;
+                stack.push(c);
+            }
+        };
+        if let Some(sc) = start_comp {
+            if (sc as usize) < self.n {
+                visit(sc, &mut seen, &mut stack);
+            }
+        }
+        for &c in &self.globals {
+            visit(c, &mut seen, &mut stack);
+        }
+        let mut rings_joined = false;
+        while let Some(c) = stack.pop() {
+            if !rings_joined && self.ring_bits[c as usize / 64] & (1u64 << (c % 64)) != 0 {
+                rings_joined = true;
+                for &r in &self.rings {
+                    visit(r, &mut seen, &mut stack);
+                }
+            }
+            let (s, e) = (self.offsets[c as usize] as usize, self.offsets[c as usize + 1] as usize);
+            for &d in &self.succ[s..e] {
+                visit(d, &mut seen, &mut stack);
+            }
+        }
+        // A component no edge, ring or global touches is reached only by a start inside it.
+        move |c: u16| {
+            if (c as usize) < self.n {
+                seen[c as usize / 64] & (1u64 << (c % 64)) != 0
+            } else {
+                start_comp == Some(c)
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -654,7 +721,7 @@ fn sort_extra_edges(edges: &mut [(u32, f32)]) {
 
 /// Per-profile search artifacts (roadmap 5.4): everything a search rebuilds per
 /// request that is actually a pure function of (snapshot, exact eligibility mask bits,
-/// quick_tele) — the forward/reversed MacroFilters (959-slot scans over per-edge
+/// quick_tele, portable_fairy) — the forward/reversed MacroFilters (959-slot scans over per-edge
 /// requirement lists), the eligible global teleports, and the eligible fairy ring
 /// sources/destinations. Built once per profile via [`build_profile_artifacts`] and
 /// cached in the per-snapshot LRU ([`crate::SnapshotState::profile_cache`]); the
@@ -665,8 +732,11 @@ pub struct ProfileArtifacts {
     /// Same filter over the reversed macro adjacency (None when no reversed provider
     /// exists; bidirectional search is then unavailable, exactly as before).
     pub macro_filter_rev: Option<MacroFilter>,
-    /// Eligible global teleports (quick-tele effective costs), sorted by (dst, w).
+    /// Eligible global teleports (quick-tele effective costs), sorted by (dst, w). With
+    /// the portable fairy ring this also holds one origin hop per eligible ring.
     pub eligible_globals: Vec<(u32, f32)>,
+    /// The profile carries the portable fairy ring (`hasPortableFairyRing`).
+    pub portable_fairy: bool,
     /// Eligible fairy ring source nodes, sorted + deduped.
     pub fairy_sources: Vec<u32>,
     /// Eligible fairy ring destinations, sorted by (dst, w).
@@ -685,7 +755,7 @@ impl ProfileArtifacts {
     /// artifacts were built for (the profile cache is keyed on its exact bits, and both
     /// live per snapshot, like `cg`).
     pub fn reach(&self, cg: &ComponentGraph, mask: &EligibilityMask) -> &ProfileReach {
-        self.reach.get_or_init(|| ProfileReach::build(cg, mask))
+        self.reach.get_or_init(|| ProfileReach::build_with(cg, mask, self.portable_fairy))
     }
 
     /// The eligible globals' backward-landmark aggregate over `lm` (the snapshot these
@@ -712,6 +782,7 @@ pub fn build_profile_artifacts(
     fairy_rings: &[FairyRing],
     mask: &EligibilityMask,
     quick_tele: bool,
+    portable_fairy: bool,
 ) -> ProfileArtifacts {
     // Eligible global teleports.
     let mut eligible_globals: Vec<(u32, f32)> = Vec::new();
@@ -726,12 +797,11 @@ pub fn build_profile_artifacts(
         if allowed {
             let mut cost = g.cost;
             if quick_tele && g.kind_first == 2 {
-                cost = 2400.0;
+                cost = navpath_core::QUICK_TELE_LODESTONE_MS;
             }
             eligible_globals.push((g.dst, cost));
         }
     }
-    sort_extra_edges(&mut eligible_globals);
 
     // Eligible fairy ring destinations (rings whose requirements are satisfied). For
     // each eligible source ring, the engine can teleport to any other eligible ring.
@@ -756,15 +826,39 @@ pub fn build_profile_artifacts(
     fairy_sources.dedup();
     sort_extra_edges(&mut fairy_dests);
 
+    // Portable fairy ring: the dial opens anywhere, so every eligible ring is an origin
+    // teleport like any other global (relaxed from the start only), priced open + charge
+    // surcharge + ring (see PORTABLE_FAIRY_EXTRA_MS).
+    if portable_fairy {
+        for &(node, cost) in &fairy_dests {
+            eligible_globals.push((node, PORTABLE_FAIRY_EXTRA_MS + cost));
+        }
+    }
+    sort_extra_edges(&mut eligible_globals);
+
     ProfileArtifacts {
         macro_filter: neighbors.macro_filter(mask, quick_tele),
         macro_filter_rev: neighbors_rev.map(|rev| rev.macro_filter(mask, quick_tele)),
         eligible_globals,
+        portable_fairy,
         fairy_sources,
         fairy_dests,
         reach: OnceLock::new(),
         rev_base: OnceLock::new(),
     }
+}
+
+/// `kind_first` code of a spell-first global teleport (see [`kind_code`]).
+pub const KIND_SPELL: u32 = 9;
+
+/// The spell planning surcharge: `NAVPATH_SPELL_PENALTY_MS` (finite, >= 0) or
+/// [`navpath_core::SPELL_PENALTY_MS`].
+pub fn spell_penalty_ms() -> f32 {
+    std::env::var("NAVPATH_SPELL_PENALTY_MS")
+        .ok()
+        .and_then(|v| v.trim().parse::<f32>().ok())
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .unwrap_or(navpath_core::SPELL_PENALTY_MS)
 }
 
 fn kind_code(kind: &str) -> u32 {
@@ -777,6 +871,7 @@ fn kind_code(kind: &str) -> u32 {
         "ifslot" => 6,
         "poa_item" => 7,
         "use_on" => 8,
+        "spell" => KIND_SPELL,
         _ => 0,
     }
 }
@@ -879,6 +974,7 @@ pub fn build_neighbor_provider(snapshot: &Snapshot) -> (NeighborProvider, Neighb
     let mkind_vec: &[u32] = snapshot.macro_kind_first();
 
     let mut missing_req_ids: u64 = 0;
+    let spell_penalty_ms = spell_penalty_ms();
 
     for idx in 0..len {
         let mut reqs = Vec::new();
@@ -902,6 +998,9 @@ pub fn build_neighbor_provider(snapshot: &Snapshot) -> (NeighborProvider, Neighb
                                  .map(kind_code)
                                  .unwrap_or(0);
                              let g_reqs = decode_reqs(g, &id_to_idx, &mut missing_req_ids);
+                             // Spells carry a planning surcharge. Raising a global's cost keeps
+                             // the ALT bounds (built at the sheet cost) admissible.
+                             let cost = if kind_first == KIND_SPELL { cost + spell_penalty_ms } else { cost };
                              if dst != 0 {
                                  globals.push(GlobalTeleport { dst, cost, reqs: g_reqs, kind_first, meta: Arc::new(g.clone()) });
                              }
@@ -1015,12 +1114,57 @@ pub fn build_fairy_rings(snapshot: &Snapshot) -> (Vec<FairyRing>, FxHashMap<u32,
     (rings, node_to_ring)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn run_route_with_requirements_and_fairy_rings(
     snapshot: Arc<Snapshot>,
     neighbors: Arc<NeighborProvider>,
     neighbors_rev: Option<Arc<NeighborProvider>>,
     start_id: u32,
     goal_id: u32,
+    mask: &EligibilityMask,
+    seed: Option<u64>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    artifacts: &ProfileArtifacts,
+    canonical: Option<Arc<CanonicalGrid>>,
+    engine: EngineChoice,
+    ctxs: &mut dyn SearchContexts,
+) -> SearchOutcome {
+    route_on_graph(snapshot, neighbors, neighbors_rev, start_id, goal_id, None, mask, seed, cancel, artifacts, canonical, engine, ctxs)
+}
+
+/// Route to the cheapest node of `goals` (route to an area, `/route_area`) from an
+/// on-graph start. Identical setup, engine policy and retry ladder to
+/// [`run_route_with_requirements_and_fairy_rings`]; `goal_id` is the set's
+/// representative (landmark ranking, the weak-backward policy) and must be one of its
+/// nodes. The path ends on the goal reached.
+#[allow(clippy::too_many_arguments)]
+pub fn run_area_route(
+    snapshot: Arc<Snapshot>,
+    neighbors: Arc<NeighborProvider>,
+    neighbors_rev: Option<Arc<NeighborProvider>>,
+    start_id: u32,
+    goals: &GoalSet,
+    goal_id: u32,
+    mask: &EligibilityMask,
+    seed: Option<u64>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    artifacts: &ProfileArtifacts,
+    canonical: Option<Arc<CanonicalGrid>>,
+    engine: EngineChoice,
+    ctxs: &mut dyn SearchContexts,
+) -> SearchOutcome {
+    route_on_graph(snapshot, neighbors, neighbors_rev, start_id, goal_id, Some(goals), mask, seed, cancel, artifacts, canonical, engine, ctxs)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn route_on_graph(
+    snapshot: Arc<Snapshot>,
+    neighbors: Arc<NeighborProvider>,
+    neighbors_rev: Option<Arc<NeighborProvider>>,
+    start_id: u32,
+    goal_id: u32,
+    // Goal set of an area route (None: the single goal `goal_id`).
+    goals: Option<&GoalSet>,
     mask: &EligibilityMask,
     seed: Option<u64>,
     cancel: Option<&std::sync::atomic::AtomicBool>,
@@ -1132,7 +1276,13 @@ pub fn run_route_with_requirements_and_fairy_rings(
         if let Some((rev, macro_filter_rev)) = bidir.as_ref() {
             let bp = BidirParams { macros_rev: rev, macro_filter_rev: Some(macro_filter_rev) };
             let (cf, cb) = ctxs.two();
+            if let Some(gs) = goals {
+                return view.astar_bidir_set(Some(start_id), &[], gs, &bp, params, cf, cb, resume);
+            }
             return if resume { view.astar_bidir_resume(&bp, params, cf, cb) } else { view.astar_bidir(&bp, params, cf, cb) };
+        }
+        if let Some(gs) = goals {
+            return view.astar_set(Some(start_id), &[], gs, params, ctxs.one(), resume);
         }
         if resume { view.astar_resume(params, ctxs.one()) } else { view.astar(params, ctxs.one()) }
     };
@@ -1142,11 +1292,48 @@ pub fn run_route_with_requirements_and_fairy_rings(
     retry_ladder(res, seed, cancel, nodes, engine_name, |s, m, r| search(s, m, r, ctxs))
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn run_route_with_requirements_virtual_start(
     snapshot: Arc<Snapshot>,
     neighbors: Arc<NeighborProvider>,
     neighbors_rev: Option<Arc<NeighborProvider>>,
     goal_id: u32,
+    seed: Option<u64>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    artifacts: &ProfileArtifacts,
+    canonical: Option<Arc<CanonicalGrid>>,
+    engine: EngineChoice,
+    ctxs: &mut dyn SearchContexts,
+) -> (SearchOutcome, Option<u32>) {
+    route_virtual_start(snapshot, neighbors, neighbors_rev, goal_id, None, seed, cancel, artifacts, canonical, engine, ctxs)
+}
+
+/// [`run_area_route`] for an off-graph start (entry through the eligible globals, as
+/// in [`run_route_with_requirements_virtual_start`]).
+#[allow(clippy::too_many_arguments)]
+pub fn run_area_route_virtual_start(
+    snapshot: Arc<Snapshot>,
+    neighbors: Arc<NeighborProvider>,
+    neighbors_rev: Option<Arc<NeighborProvider>>,
+    goals: &GoalSet,
+    goal_id: u32,
+    seed: Option<u64>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    artifacts: &ProfileArtifacts,
+    canonical: Option<Arc<CanonicalGrid>>,
+    engine: EngineChoice,
+    ctxs: &mut dyn SearchContexts,
+) -> (SearchOutcome, Option<u32>) {
+    route_virtual_start(snapshot, neighbors, neighbors_rev, goal_id, Some(goals), seed, cancel, artifacts, canonical, engine, ctxs)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn route_virtual_start(
+    snapshot: Arc<Snapshot>,
+    neighbors: Arc<NeighborProvider>,
+    neighbors_rev: Option<Arc<NeighborProvider>>,
+    goal_id: u32,
+    goals: Option<&GoalSet>,
     seed: Option<u64>,
     cancel: Option<&std::sync::atomic::AtomicBool>,
     // Per-profile artifacts (see [`build_profile_artifacts`]). Fairy rings are wired
@@ -1231,11 +1418,17 @@ pub fn run_route_with_requirements_virtual_start(
         if let Some((rev, macro_filter_rev)) = bidir.as_ref() {
             let bp = BidirParams { macros_rev: rev, macro_filter_rev: Some(macro_filter_rev) };
             let (cf, cb) = ctxs.two();
+            if let Some(gs) = goals {
+                return view.astar_bidir_set(None, eligible_globals, gs, &bp, params, cf, cb, resume);
+            }
             return if resume {
                 view.astar_bidir_multi_resume(eligible_globals, &bp, params, cf, cb)
             } else {
                 view.astar_bidir_multi(eligible_globals, &bp, params, cf, cb)
             };
+        }
+        if let Some(gs) = goals {
+            return view.astar_set(None, eligible_globals, gs, params, ctxs.one(), resume);
         }
         if resume {
             view.astar_multi_resume(eligible_globals, params, ctxs.one())
@@ -1249,6 +1442,77 @@ pub fn run_route_with_requirements_virtual_start(
     let outcome = retry_ladder(res, seed, cancel, nodes, engine_name, |s, m, r| search(s, m, r, ctxs));
 
     let entry = if outcome.res.found { outcome.res.path.first().copied() } else { None };
+    (outcome, entry)
+}
+
+/// [`SearchOutcome::engine`] of [`run_penalized_route`] results.
+pub const PENALIZED_ENGINE: &str = "uni_avoid";
+
+/// Danger-avoiding route (`avoidDangerAreas`): a unidirectional search with `penalty`
+/// charged on every node entered (see [`navpath_core::NodePenalty`]). `start = None` is
+/// a virtual start (multi-source over the eligible globals, `path[0]` = entry);
+/// `goals` routes to an area as [`run_area_route`]. Plain expansion only (penalties
+/// break canonical pruning / jump points) and no bidirectional engine; the same pop
+/// budgets and retry ladder as every other search. The returned cost / `path_g` are
+/// REAL travel costs (penalties stripped); the second value is the virtual entry.
+#[allow(clippy::too_many_arguments)]
+pub fn run_penalized_route(
+    snapshot: Arc<Snapshot>,
+    neighbors: Arc<NeighborProvider>,
+    start: Option<u32>,
+    goal_id: u32,
+    goals: Option<&GoalSet>,
+    seed: Option<u64>,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    artifacts: &ProfileArtifacts,
+    penalty: navpath_core::NodePenalty,
+    ctxs: &mut dyn SearchContexts,
+) -> (SearchOutcome, Option<u32>) {
+    const ENGINE: &str = PENALIZED_ENGINE;
+    let eligible_globals: &[(u32, f32)] = &artifacts.eligible_globals;
+    if start.is_none() && eligible_globals.is_empty() {
+        return (
+            SearchOutcome { res: not_found_result(), retried: false, attempts_pops: [0, 0, 0], seed_dropped: false, engine: ENGINE },
+            None,
+        );
+    }
+    let nodes = snapshot.counts().nodes as usize;
+    let snap_ref: &Snapshot = &snapshot;
+    let mut view = EngineView {
+        nodes,
+        walk: WalkGraph::from_snapshot(snap_ref),
+        macros: neighbors,
+        lm: LandmarkHeuristic::from_snapshot(snap_ref),
+        extra: ExtraEdges::default(),
+        coords: Some(snap_ref.coords_packed()),
+        canonical: None,
+        jps: false,
+    };
+    if start.is_some() {
+        view.extra.global = std::borrow::Cow::Borrowed(eligible_globals);
+    }
+    view.extra.fairy_sources = std::borrow::Cow::Borrowed(artifacts.fairy_sources.as_slice());
+    view.extra.fairy_dests = std::borrow::Cow::Borrowed(artifacts.fairy_dests.as_slice());
+    let macro_filter = &artifacts.macro_filter;
+
+    let search = |seed: Option<u64>, max_pops: Option<u32>, resume: bool, ctxs: &mut dyn SearchContexts| -> SearchResult {
+        let params = SearchParams {
+            start: start.unwrap_or(goal_id),
+            goal: goal_id,
+            macro_filter: Some(macro_filter),
+            seed,
+            max_pops,
+            cancel,
+            bucket_ms: bucket_for(seed),
+        };
+        view.astar_penalized(start, eligible_globals, goals, params, penalty, ctxs.one(), resume)
+    };
+    let res = search(seed, default_max_pops(nodes), false, ctxs);
+    let mut outcome = retry_ladder(res, seed, cancel, nodes, ENGINE, |s, m, r| search(s, m, r, ctxs));
+    if outcome.res.found {
+        penalty.strip(&mut outcome.res, start.is_some());
+    }
+    let entry = if start.is_none() && outcome.res.found { outcome.res.path.first().copied() } else { None };
     (outcome, entry)
 }
 
@@ -1308,6 +1572,25 @@ mod tests {
         // No eligible entry at all: virtual start reaches nothing.
         let cg2 = ComponentGraph { components: 2, macro_edges: vec![], fairy: vec![], globals: vec![(1, vec![0])] };
         assert!(!goal_reachable(&cg2, &mask_of(&[false]), None, 1));
+    }
+
+    #[test]
+    fn portable_fairy_ring_seeds_every_eligible_ring() {
+        // Start in comp 0 with no way out; rings in comps 1 and 2 (ring 2 gated by tag 0).
+        let cg = ComponentGraph {
+            components: 3,
+            macro_edges: vec![],
+            fairy: vec![(1, vec![]), (2, vec![0])],
+            globals: vec![],
+        };
+        let without = ProfileReach::build_with(&cg, &mask_of(&[true]), false);
+        assert!(!without.reachable(Some(0), 1));
+        let with = ProfileReach::build_with(&cg, &mask_of(&[true]), true);
+        assert!(with.reachable(Some(0), 1) && with.reachable(Some(0), 2));
+        assert!(with.reachable(None, 2), "an off-graph start dials a ring too");
+        // A ring the profile may not use stays out of reach even with the item.
+        let gated = ProfileReach::build_with(&cg, &mask_of(&[false]), true);
+        assert!(gated.reachable(Some(0), 1) && !gated.reachable(Some(0), 2));
     }
 
     /// The pre-T3.14 precheck, verbatim: per-request filtering plus fixpoint sweeps.

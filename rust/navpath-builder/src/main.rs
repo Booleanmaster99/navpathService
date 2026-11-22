@@ -364,6 +364,39 @@ fn fetch_db_row(conn: &Connection, kind: &str, id: i64) -> Option<serde_json::Va
             }
             None
         }
+        "spell" => {
+            // `action` was added to the table later: fall back to NULL on older DBs so the
+            // rest of the row is still returned.
+            let sql = |action: &str| format!(
+                "SELECT spell_id, {action},
+                        dest_min_x, dest_max_x, dest_min_y, dest_max_y, dest_plane,
+                        cost, next_node_type, next_node_id, requirements
+                 FROM teleports_spell_nodes WHERE id = ?1"
+            );
+            let stmt = conn.prepare_cached(&sql("action")).or_else(|_| conn.prepare_cached(&sql("NULL")));
+            if let Ok(mut st) = stmt {
+                let row: std::result::Result<serde_json::Value, _> = st.query_row([id], |r: &rusqlite::Row| {
+                    let spell: Option<i64> = r.get(0)?; let action: Option<String> = r.get(1)?;
+                    let dminx: Option<i64> = r.get(2)?; let dmaxx: Option<i64> = r.get(3)?; let dminy: Option<i64> = r.get(4)?; let dmaxy: Option<i64> = r.get(5)?; let dp: Option<i64> = r.get(6)?;
+                    let cost: Option<f64> = r.get(7)?; let next_t: Option<String> = r.get(8)?; let next_id: Option<i64> = r.get(9)?; let req: Option<String> = r.get(10)?;
+                    let mut obj = serde_json::Map::new();
+                    obj.insert("spell_id".to_string(), spell.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("action".to_string(), action.map(serde_json::Value::String).unwrap_or(serde_json::Value::Null));
+                    obj.insert("dest_min_x".to_string(), dminx.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("dest_max_x".to_string(), dmaxx.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("dest_min_y".to_string(), dminy.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("dest_max_y".to_string(), dmaxy.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("dest_plane".to_string(), dp.map(|v| serde_json::Value::from(v as i32)).unwrap_or(serde_json::Value::Null));
+                    obj.insert("cost".to_string(), cost.map(|c| serde_json::Value::from(c as f32)).unwrap_or(serde_json::Value::Null));
+                    obj.insert("next_node_type".to_string(), next_t.map(serde_json::Value::String).unwrap_or(serde_json::Value::Null));
+                    obj.insert("next_node_id".to_string(), next_id.map(serde_json::Value::from).unwrap_or(serde_json::Value::Null));
+                    obj.insert("requirements".to_string(), req.map(serde_json::Value::String).unwrap_or(serde_json::Value::Null));
+                    Ok(serde_json::Value::Object(obj))
+                });
+                return row.ok();
+            }
+            None
+        }
         _ => None,
     }
 }
@@ -543,7 +576,7 @@ fn main() -> Result<()> {
 
     // Flatten chains into macro-edges with cycle detection and deterministic ordering
     let t = std::time::Instant::now();
-    let (metas, gmetas) = flatten_all_chains(&conn, &node_id_of)?;
+    let (metas, gmetas) = flatten_all_chains(&conn, &node_id_of, &tiles)?;
     let mut macro_src = Vec::with_capacity(metas.len());
     let mut macro_dst = Vec::with_capacity(metas.len());
     let mut macro_w = Vec::with_capacity(metas.len());
@@ -567,6 +600,7 @@ fn main() -> Result<()> {
                 "ifslot" => 6u32,
                 "poa_item" => 7u32,
                 "use_on" => 8u32,
+                "spell" => 9u32,
                 _ => 0u32,
             };
             let idu = if first.id >= 0 { (first.id as u64).min(u32::MAX as u64) as u32 } else { 0u32 };
@@ -607,7 +641,7 @@ fn main() -> Result<()> {
 
         // Start building meta object
         let mut meta_obj = serde_json::Map::new();
-        meta_obj.insert("kind".to_string(), serde_json::Value::String(match k { 1=>"door",2=>"lodestone",3=>"npc",4=>"object",5=>"item",6=>"ifslot",7=>"poa_item",8=>"use_on", _=>"unknown" }.to_string()));
+        meta_obj.insert("kind".to_string(), serde_json::Value::String(match k { 1=>"door",2=>"lodestone",3=>"npc",4=>"object",5=>"item",6=>"ifslot",7=>"poa_item",8=>"use_on",9=>"spell", _=>"unknown" }.to_string()));
         meta_obj.insert("first_id".to_string(), serde_json::Value::from(id));
         meta_obj.insert("steps".to_string(), serde_json::Value::from(steps_json));
         meta_obj.insert("requirements".to_string(), serde_json::Value::from(m.requirement_ids.clone()));
@@ -698,14 +732,14 @@ fn main() -> Result<()> {
     // weights >= the ones used here):
     //  - fairy hops connect every ring to every other ring at the destination ring's
     //    cost; per-request eligibility only removes rings, which keeps bounds valid;
-    //  - quick-tele can lower lodestone-first macro edges (kind_first == 2) to 2400ms
-    //    at query time, so the table graph uses min(w, 2400) for those.
+    //  - quick-tele replaces lodestone-first macro edges (kind_first == 2) with
+    //    QUICK_TELE_LODESTONE_MS at query time, so the table graph uses min(w, it) for those.
     let mut alt_macro_src = macro_src.clone();
     let mut alt_macro_dst = macro_dst.clone();
     let mut alt_macro_w: Vec<f32> = macro_w
         .iter()
         .zip(macro_kind_first.iter())
-        .map(|(&w, &k)| if k == 2 { w.min(2400.0) } else { w })
+        .map(|(&w, &k)| if k == 2 { w.min(navpath_core::QUICK_TELE_LODESTONE_MS) } else { w })
         .collect();
     for a in &fairy_ring_rows {
         for b in &fairy_ring_rows {
